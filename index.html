@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Сказка о двух котиках — Часть третья</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep: #080c15;
+  --gold: #d4a64e;
+  --gold-light: #f0d48a;
+  --gold-glow: rgba(212, 166, 78, 0.3);
+  --cream: #f5edd6;
+  --cream-soft: rgba(245, 237, 214, 0.85);
+  --rose: #c97b84;
+  --violet: #9b8ec4;
+  --blue: #6b9bd2;
+  --green: #6aab73;
+  --red-danger: #c45c5c;
+  --shadow-purple: #3d2850;
+  --shadow-dark: rgba(40, 20, 55, 0.6);
+  --ice-blue: #8ec8e8;
+  --text: #e8dcc8;
+  --text-dim: rgba(232, 220, 200, 0.55);
+}
+
+html, body {
+  width: 100%; min-height: 100vh; overflow-x: hidden;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: 'Alegreya', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== PARTICLES ===== */
+.particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+.star {
+  position: absolute; width: 2px; height: 2px;
+  background: var(--gold-light); border-radius: 50%;
+  animation: twinkle var(--dur) ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  0% { opacity: 0.1; transform: scale(0.8); }
+  100% { opacity: var(--mop, 0.8); transform: scale(1.2); }
+}
+
+.ember {
+  position: absolute; width: 3px; height: 3px;
+  background: var(--gold); border-radius: 50%;
+  box-shadow: 0 0 6px 2px var(--gold-glow);
+  animation: emberFloat var(--edur, 15s) ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes emberFloat {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.7; }
+  50% { transform: translate(var(--ex, 50px), var(--ey, -80px)); opacity: 0.4; }
+  85% { opacity: 0.6; }
+  100% { transform: translate(var(--ex2, -40px), var(--ey2, -150px)); opacity: 0; }
+}
+
+/* Shadow particles for dark scenes */
+.shadow-mote {
+  position: absolute; width: 8px; height: 8px;
+  background: radial-gradient(circle, rgba(61,40,80,0.6) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: shadowDrift var(--sdur, 12s) ease-in-out infinite;
+  opacity: 0;
+  display: none;
+}
+.shadow-motes-active .shadow-mote { display: block; }
+
+@keyframes shadowDrift {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  30% { opacity: 0.5; }
+  60% { transform: translate(var(--sx, 30px), var(--sy, -40px)) scale(1.5); opacity: 0.3; }
+  100% { transform: translate(var(--sx2, -20px), var(--sy2, 50px)) scale(0.8); opacity: 0; }
+}
+
+/* ===== LAYOUT ===== */
+.scene-wrapper {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 24px;
+}
+
+.scene {
+  display: none; max-width: 640px; width: 100%;
+  text-align: center;
+  animation: sceneIn 1.2s ease-out forwards;
+}
+.scene.active { display: block; }
+
+@keyframes sceneIn {
+  0% { opacity: 0; transform: translateY(30px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TITLE ===== */
+.book-frame {
+  position: relative;
+  margin: 0 auto 30px;
+  padding: 45px 28px 38px;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  background: linear-gradient(170deg, rgba(8,12,21,0.92), rgba(25,15,35,0.95));
+  box-shadow: 0 0 50px rgba(212,166,78,0.08), inset 0 0 60px rgba(0,0,0,0.4);
+}
+.book-frame::before, .book-frame::after {
+  content: '\2726'; position: absolute;
+  color: var(--gold); font-size: 22px; opacity: 0.5;
+}
+.book-frame::before { top: 10px; left: 14px; }
+.book-frame::after { bottom: 10px; right: 14px; }
+
+.part-label {
+  font-family: 'Alegreya SC', serif;
+  font-size: 13px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.title-main {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 6.5vw, 44px);
+  font-weight: 700; color: var(--gold);
+  line-height: 1.2;
+  text-shadow: 0 0 30px var(--gold-glow);
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+@keyframes titleGlow {
+  0% { text-shadow: 0 0 20px rgba(212,166,78,0.15); }
+  100% { text-shadow: 0 0 40px rgba(212,166,78,0.45); }
+}
+.title-sub {
+  font-family: 'Alegreya', serif;
+  font-style: italic;
+  font-size: clamp(13px, 3.2vw, 17px);
+  color: var(--cream-soft); margin-top: 12px;
+}
+.title-art {
+  font-size: 48px; margin: 18px 0;
+  display: inline-block;
+  animation: artPulse 2.5s ease-in-out infinite;
+}
+@keyframes artPulse {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.08) rotate(2deg); }
+}
+
+/* ===== TEXT ===== */
+.story-text { text-align: left; margin-bottom: 28px; }
+.story-text p {
+  margin-bottom: 16px; opacity: 0;
+  animation: textFade 0.8s ease-out forwards;
+}
+.story-text p:nth-child(1) { animation-delay: 0.3s; }
+.story-text p:nth-child(2) { animation-delay: 0.8s; }
+.story-text p:nth-child(3) { animation-delay: 1.3s; }
+.story-text p:nth-child(4) { animation-delay: 1.8s; }
+.story-text p:nth-child(5) { animation-delay: 2.3s; }
+.story-text p:nth-child(6) { animation-delay: 2.8s; }
+.story-text p:nth-child(7) { animation-delay: 3.3s; }
+
+@keyframes textFade {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.em { color: var(--gold); font-style: italic; }
+.na { color: var(--blue); font-weight: 700; font-family: 'Alegreya SC', serif; }
+.nl { color: var(--rose); font-weight: 700; font-family: 'Alegreya SC', serif; }
+.mg { color: var(--violet); font-style: italic; }
+.nt { color: var(--green); font-style: italic; }
+.dr { color: var(--red-danger); font-style: italic; }
+
+.scene-ill {
+  font-size: 40px; margin: 18px 0;
+  opacity: 0; animation: textFade 0.8s ease-out 0.4s forwards;
+}
+.scene-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 600; color: var(--gold);
+  margin-bottom: 22px; opacity: 0;
+  animation: textFade 0.8s ease-out 0.2s forwards;
+  text-shadow: 0 0 20px var(--gold-glow);
+}
+.ch-div {
+  display: flex; align-items: center;
+  justify-content: center; gap: 12px;
+  margin: 8px 0 22px; opacity: 0;
+  animation: textFade 0.6s ease-out 0.1s forwards;
+}
+.ch-div .ln { width: 50px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.ch-div .or { color: var(--gold); font-size: 14px; opacity: 0.6; }
+
+/* ===== CHOICES ===== */
+.choices {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-top: 28px; opacity: 0;
+  animation: textFade 0.8s ease-out 2.5s forwards;
+}
+.choice-btn {
+  position: relative;
+  background: linear-gradient(135deg, rgba(212,166,78,0.07), rgba(212,166,78,0.02));
+  border: 1px solid rgba(212,166,78,0.25);
+  border-radius: 10px; padding: 16px 20px;
+  color: var(--cream); font-family: 'Alegreya', serif;
+  font-size: 16px; cursor: pointer;
+  transition: all 0.4s ease;
+  text-align: left; line-height: 1.5;
+}
+.choice-btn:hover, .choice-btn:active {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(212,166,78,0.12);
+  background: linear-gradient(135deg, rgba(212,166,78,0.14), rgba(212,166,78,0.05));
+}
+.choice-btn .ce { margin-right: 8px; font-size: 20px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-block; margin-top: 28px;
+  padding: 14px 40px; background: transparent;
+  border: 1.5px solid var(--gold); border-radius: 30px;
+  color: var(--gold); font-family: 'Alegreya SC', serif;
+  font-size: 16px; letter-spacing: 1px; cursor: pointer;
+  transition: all 0.4s ease; opacity: 0;
+  animation: textFade 0.8s ease-out var(--bd, 1s) forwards;
+}
+.btn:hover, .btn:active {
+  background: rgba(212,166,78,0.1);
+  box-shadow: 0 0 25px rgba(212,166,78,0.15);
+  transform: translateY(-2px);
+}
+
+/* ===== SPECIAL EFFECTS ===== */
+.screen-flash {
+  position: fixed; inset: 0; z-index: 50;
+  background: white; opacity: 0;
+  pointer-events: none;
+  animation: flash 1.5s ease-out forwards;
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  10% { opacity: 0.4; }
+  100% { opacity: 0; }
+}
+
+.victory-burst {
+  position: fixed; font-size: 22px;
+  animation: burstUp 4.5s ease-out forwards;
+  pointer-events: none; z-index: 10;
+}
+@keyframes burstUp {
+  0% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  40% { opacity: 0.9; transform: translateY(-35vh) scale(1.3) rotate(120deg); }
+  100% { opacity: 0; transform: translateY(-80vh) scale(0.4) rotate(360deg); }
+}
+
+.final-msg {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(17px, 4.2vw, 23px);
+  font-style: italic; color: var(--gold-light);
+  line-height: 1.8; margin: 28px 0;
+  opacity: 0; animation: textFade 1.5s ease-out 1.5s forwards;
+}
+
+/* ===== MOODS ===== */
+.mood {
+  position: fixed; inset: 0; z-index: 0;
+  transition: background 1.5s ease;
+  pointer-events: none;
+}
+.m-night { background: radial-gradient(ellipse at 50% 80%, rgba(15,20,40,0) 0%, rgba(8,12,21,0.8) 100%); }
+.m-alarm { background: radial-gradient(ellipse at 50% 60%, rgba(196,92,92,0.12) 0%, rgba(61,40,80,0.15) 40%, rgba(8,12,21,0.95) 70%); }
+.m-shadow { background: radial-gradient(ellipse at 50% 50%, rgba(61,40,80,0.25) 0%, rgba(8,12,21,0.95) 60%); }
+.m-forest { background: radial-gradient(ellipse at 40% 70%, rgba(58,100,65,0.18) 0%, rgba(8,12,21,0.95) 60%); }
+.m-deep { background: radial-gradient(ellipse at 50% 50%, rgba(40,25,60,0.3) 0%, rgba(8,12,21,0.95) 55%); }
+.m-battle { background: radial-gradient(ellipse at 50% 40%, rgba(212,166,78,0.15) 0%, rgba(155,142,196,0.15) 35%, rgba(196,92,92,0.1) 60%, rgba(8,12,21,0.92) 100%); }
+.m-dawn { background: radial-gradient(ellipse at 50% 80%, rgba(200,149,108,0.2) 0%, rgba(212,166,78,0.1) 40%, rgba(8,12,21,0.9) 70%); }
+.m-home { background: radial-gradient(ellipse at 50% 50%, rgba(212,166,78,0.15) 0%, rgba(201,123,132,0.1) 40%, rgba(106,171,115,0.08) 65%, rgba(8,12,21,0.88) 100%); }
+
+/* ===== PROGRESS ===== */
+.progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px;
+  background: linear-gradient(90deg, var(--violet), var(--gold), var(--rose));
+  z-index: 100; transition: width 0.8s ease;
+  box-shadow: 0 0 10px rgba(155,142,196,0.3);
+}
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  .scene-wrapper { padding: 28px 18px; }
+  .book-frame { padding: 32px 18px 28px; }
+  .choice-btn { padding: 14px 16px; font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress" style="width:0%"></div>
+<div class="mood m-night" id="mood"></div>
+<div class="particles" id="particles"></div>
+
+<div class="scene-wrapper">
+
+  <!-- SCENE 0: TITLE -->
+  <div class="scene active" id="s-0" data-mood="night" data-progress="0">
+    <div class="book-frame">
+      <div class="title-art">&#128049;&#9876;&#65039;&#128008;</div>
+      <div class="part-label">Часть третья</div>
+      <div class="title-main">Тень и Свет</div>
+      <div class="title-sub">Сказка о двух котиках, которые спасли мир вместе</div>
+    </div>
+    <button class="btn" onclick="goTo(1)">Открыть книгу</button>
+  </div>
+
+  <!-- SCENE 1: PEACEFUL LIFE DISTURBED -->
+  <div class="scene" id="s-1" data-mood="alarm" data-progress="7">
+    <div class="scene-ill">&#127769;&#128168;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава первая. Тишина, которая пугает</div>
+    <div class="story-text">
+      <p>Всё началось с тишины.</p>
+      <p>Не с грома и не с бури — а с того, что однажды утром <span class="nl">Лирра</span> вышла в сад и заметила: цветы-фонарики не поют. Они всегда тихонько гудели на рассвете — маленькую мелодию, похожую на «доброе утро». Но сегодня они молчали.</p>
+      <p>Потом замолчала река. Потом — ветер. К полудню весь мир вокруг их дома стал <span class="dr">неестественно тихим</span>, как комната, из которой вынесли всю мебель.</p>
+      <p><span class="na">Альтаир</span> поднялся на крышу. И увидел <span class="dr">это</span>.</p>
+      <p>На горизонте, там, где небо встречалось с горами, ползла <span class="dr">Тень</span>. Не обычная тень от облака — а густая, живая темнота, которая двигалась медленно и неотвратимо, как прилив. И всё, чего она касалась, <span class="dr">теряло цвет</span>.</p>
+      <p>Зелёные холмы становились серыми. Деревья замирали. Птицы умолкали.</p>
+    </div>
+    <button class="btn" style="--bd:3s" onclick="goTo(2)">Что это?</button>
+  </div>
+
+  <!-- SCENE 2: THE OLD OAK SPEAKS -->
+  <div class="scene" id="s-2" data-mood="shadow" data-progress="15">
+    <div class="scene-ill">&#127795;&#128172;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава вторая. Голос старого дуба</div>
+    <div class="story-text">
+      <p>Они побежали к старому дубу — тому самому, у которого встретились. Он был древним и мудрым, и в его коре жила <span class="mg">память тысячи лет</span>.</p>
+      <p>Дуб говорил редко. Но сейчас он заскрипел, и его голос был похож на шорох старых страниц:</p>
+      <p><span class="mg">«Это Забвение. Оно приходит, когда Сердце Историй слабеет. Сердце бьётся в глубине мира — там, где первая сказка была рассказана в первый раз. Если оно остановится — мир потеряет все истории, все краски, все песни. Останется только серая тишина.»</span></p>
+      <p><span class="nl">Лирра</span> сжала лапу <span class="na">Альтаира</span>. <span class="em">«Мы можем его спасти?»</span></p>
+      <p>Дуб помолчал. Потом сказал: <span class="mg">«Сердце может разбудить только тот, кто умеет и рассказывать истории, и рисовать их. Одного — недостаточно. Нужны оба.»</span></p>
+      <p><span class="na">Альтаир</span> посмотрел на <span class="nl">Лирру</span>. <span class="nl">Лирра</span> посмотрела на <span class="na">Альтаира</span>. И оба поняли: <span class="em">это про них.</span></p>
+    </div>
+    <button class="btn" style="--bd:3.5s" onclick="goTo(3)">Отправиться в путь</button>
+  </div>
+
+  <!-- SCENE 3: HOW TO ENTER -->
+  <div class="scene" id="s-3" data-mood="shadow" data-progress="23">
+    <div class="scene-ill">&#128063;&#65039;&#127759;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава третья. Вход в Глубину</div>
+    <div class="story-text">
+      <p>Дуб рассказал, что путь к Сердцу Историй начинается с <span class="mg">Врат Глубины</span> — древней арки, скрытой в Заколдованном лесу. Но чтобы врата открылись, нужно произнести слова, которые <span class="em">по-настоящему чувствуешь</span>.</p>
+      <p>Они шли через лес, и с каждым шагом Тень была ближе. Деревья вокруг уже начали терять цвет — листья из зелёных становились <span class="dr">пепельно-серыми</span>, как старые фотографии.</p>
+      <p>Наконец, они нашли арку — два каменных дерева, переплетённых ветвями. Арка была тёмной и молчаливой.</p>
+      <p><span class="em">«Нужно сказать что-то настоящее»</span>, — прошептал <span class="na">Альтаир</span>.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(3,'promise')">
+        <span class="ce">&#128156;</span> «Мы пришли, потому что этот мир — наш дом. И мы не отдадим его тишине.»
+      </button>
+      <button class="choice-btn" onclick="choose(3,'story')">
+        <span class="ce">&#128214;</span> Альтаир начинает рассказывать историю — их историю, с самого начала, и арка слушает
+      </button>
+      <button class="choice-btn" onclick="choose(3,'drawing')">
+        <span class="ce">&#127912;</span> Лирра рисует на камне арки — два силуэта котов, идущих навстречу свету
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 4: GATE OPENS -->
+  <div class="scene" id="s-4" data-mood="deep" data-progress="32">
+    <div class="scene-ill" id="s4e">&#10024;&#128682;&#10024;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава четвёртая. По ту сторону</div>
+    <div class="story-text" id="s4t"></div>
+    <button class="btn" style="--bd:4s" onclick="goTo(5)">Войти</button>
+  </div>
+
+  <!-- SCENE 5: THE DEEP WORLD -->
+  <div class="scene" id="s-5" data-mood="deep" data-progress="42">
+    <div class="scene-ill">&#127756;&#128065;&#65039;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава пятая. Мир под миром</div>
+    <div class="story-text">
+      <p>По ту сторону арки лежал мир, которого не видел никто из живущих. <span class="mg">Мир под миром</span> — место, где рождаются сны, где живут ненаписанные сказки и где цвета существуют ещё до того, как кто-то их увидит.</p>
+      <p>Здесь всё было перевёрнуто: небо — под ногами, а земля — над головой. Реки текли вверх. Звёзды росли из земли, как цветы.</p>
+      <p>Но Забвение добралось и сюда. Половина этого мира уже была <span class="dr">серой и неподвижной</span>. Сказки, которые жили здесь как полупрозрачные существа, застыли, как мухи в янтаре.</p>
+      <p>Впереди лежали три дороги, и каждая вела через свои испытания.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(5,'memories')">
+        <span class="ce">&#128173;</span> Тропа Забытых Воспоминаний — через туман, который заставляет забыть самое дорогое
+      </button>
+      <button class="choice-btn" onclick="choose(5,'mirrors')">
+        <span class="ce">&#129668;</span> Зеркальный лабиринт — где отражения показывают страхи, а не лица
+      </button>
+      <button class="choice-btn" onclick="choose(5,'silence')">
+        <span class="ce">&#128264;</span> Река Тишины — нужно переплыть реку, в которой тонут все звуки, и не потерять друг друга
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 6: THE TRIAL -->
+  <div class="scene" id="s-6" data-mood="deep" data-progress="55">
+    <div class="scene-ill" id="s6e">&#127787;&#65039;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title" id="s6title">Глава шестая. Испытание</div>
+    <div class="story-text" id="s6t"></div>
+    <button class="btn" style="--bd:4s" onclick="goTo(7)">Читать дальше</button>
+  </div>
+
+  <!-- SCENE 7: FINDING THE HEART -->
+  <div class="scene" id="s-7" data-mood="battle" data-progress="68">
+    <div class="scene-ill">&#128150;&#127775;&#128150;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава седьмая. Сердце Историй</div>
+    <div class="story-text">
+      <p>Они вышли к нему. <span class="mg">Сердце Историй</span> висело в центре огромной пещеры — живой кристалл размером с их домик, пульсирующий слабым, угасающим светом. Когда-то он горел всеми цветами радуги. Сейчас — едва тлел, как свеча на ветру.</p>
+      <p>А вокруг него, обвивая его, как плющ — <span class="dr">Забвение</span>. Вблизи оно оказалось не просто тьмой. Это были <span class="dr">все забытые, брошенные, недорассказанные истории</span>, которые слиплись в одну огромную обиду. Они потемнели от одиночества и стали Тенью.</p>
+      <p><span class="na">Альтаир</span> понял. <span class="em">«Оно не злое. Оно просто одинокое. Как мы были когда-то.»</span></p>
+      <p><span class="nl">Лирра</span> кивнула. <span class="em">«Его нельзя победить мечом. Нужно сделать то, чего ему не хватает.»</span></p>
+      <p>Нужно <span class="mg">рассказать ему историю и нарисовать её</span> — одновременно. Дать Забвению то, чего оно лишено: внимание, любовь, краски.</p>
+    </div>
+    <div class="choices">
+      <button class="choice-btn" onclick="choose(7,'their')">
+        <span class="ce">&#128149;</span> Рассказать свою историю — про двух котиков, которые нашли друг друга через целый мир
+      </button>
+      <button class="choice-btn" onclick="choose(7,'new')">
+        <span class="ce">&#10024;</span> Придумать совершенно новую сказку — прямо здесь, прямо сейчас, для Забвения
+      </button>
+      <button class="choice-btn" onclick="choose(7,'all')">
+        <span class="ce">&#127752;</span> Вспомнить все истории, которые они знают, и подарить их Тени — каждую, до единой
+      </button>
+    </div>
+  </div>
+
+  <!-- SCENE 8: THE MAGIC MOMENT -->
+  <div class="scene" id="s-8" data-mood="battle" data-progress="82">
+    <div class="scene-ill" id="s8e">&#10024;&#128049;&#128008;&#10024;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава восьмая. Свет</div>
+    <div class="story-text" id="s8t"></div>
+    <button class="btn" style="--bd:4s" onclick="goTo(9)">&#10024; Дальше &#10024;</button>
+  </div>
+
+  <!-- SCENE 9: RETURN HOME -->
+  <div class="scene" id="s-9" data-mood="dawn" data-progress="92">
+    <div class="scene-ill">&#127773;&#127969;&#127793;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title">Глава девятая. Возвращение</div>
+    <div class="story-text">
+      <p>Они вышли из арки в рассвет. Самый яркий рассвет, который они видели в жизни.</p>
+      <p>Мир вокруг сиял. Деревья зеленели так, будто только что родились. Река пела громче прежнего. Цветы-фонарики в их саду гудели радостную мелодию, которую они никогда раньше не слышали — <span class="mg">благодарственную песню</span>.</p>
+      <p>Но самое главное изменилось не снаружи, а <span class="em">внутри</span>.</p>
+      <p><span class="na">Альтаир</span> посмотрел на <span class="nl">Лирру</span>. Она шла рядом, усталая, перепачканная красками, с карандашом за ухом и счастливой улыбкой. И он подумал: <span class="em">вот оно. Вот ради чего стоит пройти через весь мир и через мир под миром.</span></p>
+      <p><span class="nl">Лирра</span> посмотрела на него. И сказала тихо: <span class="mg">«Мы это сделали. Вместе.»</span></p>
+      <p><span class="em">«Вместе»</span>, — повторил он. И это простое слово звучало как самое сильное заклинание из всех, что существуют.</p>
+    </div>
+    <button class="btn" style="--bd:3.5s" onclick="goTo(10)">&#10024; Финал &#10024;</button>
+  </div>
+
+  <!-- SCENE 10: FINALE -->
+  <div class="scene" id="s-10" data-mood="home" data-progress="100">
+    <div class="scene-ill" style="font-size:48px;">&#127775;&#128049;&#127969;&#128008;&#127775;</div>
+    <div class="ch-div"><span class="ln"></span><span class="or">&#10045;</span><span class="ln"></span></div>
+    <div class="scene-title" style="font-size:clamp(22px,5.5vw,34px);">Вместе — это и есть магия</div>
+    <div class="story-text">
+      <p>Вечером они сидели на крыльце своего дома. Камин горел золотисто-розовым. Сад светился. Звёзды шептали друг другу новые сказки — те, которые теперь знали все, от мала до велика.</p>
+      <p><span class="nl">Лирра</span> рисовала. На этот раз — не для школы и не для магии. Просто для себя. Она рисовала <span class="em">двух котиков, стоящих перед огромной тьмой — маленьких, но не испуганных</span>. Потому что они стояли вместе.</p>
+      <p><span class="na">Альтаир</span> обнял её и начал рассказывать новую историю. Тихо, только для неё. Историю о том, что <span class="mg">самая сильная магия в мире — не в заклинаниях и не в артефактах. Она в том, когда рядом есть тот, с кем ты готов пройти через что угодно.</span></p>
+      <p>Розовая звезда горела над крышей — ярче, чем когда-либо. Она больше не была мостом и не была хранительницей. Она стала <span class="em">свидетельницей</span>. Свидетельницей того, что два маленьких котика спасли целый мир.</p>
+      <p>Не потому что были самыми сильными или самыми умными. А потому что были <span class="em">вместе</span>.</p>
+    </div>
+    <div class="final-msg">
+      &#10024; И если когда-нибудь снова придёт тьма —<br>
+      они знают, что делать.<br>
+      Взять друг друга за лапу<br>
+      и <strong>не отпускать.</strong> &#10024;
+    </div>
+    <div style="opacity:0; animation: textFade 1s ease-out 6s forwards; margin-top: 20px;">
+      <div style="font-family: 'Alegreya', serif; font-style: italic; color: var(--text-dim); font-size: 14px; margin-bottom: 15px;">
+        Конец третьей части
+      </div>
+      <button class="btn" style="--bd:0s; opacity:1; animation:none;" onclick="restart()">&#128214; Начать сначала</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== PARTICLES =====
+(function() {
+  var c = document.getElementById('particles');
+  var i, el;
+  for (i = 0; i < 90; i++) {
+    el = document.createElement('div');
+    el.className = 'star';
+    el.style.left = Math.random()*100+'%';
+    el.style.top = Math.random()*100+'%';
+    el.style.setProperty('--dur', (2+Math.random()*4)+'s');
+    el.style.setProperty('--mop', (0.3+Math.random()*0.6).toFixed(2));
+    el.style.animationDelay = Math.random()*3+'s';
+    if (Math.random()>0.9) {
+      el.style.width='3px'; el.style.height='3px';
+      el.style.boxShadow='0 0 6px 2px rgba(240,212,138,0.25)';
+    }
+    c.appendChild(el);
+  }
+  for (i = 0; i < 6; i++) {
+    el = document.createElement('div');
+    el.className = 'ember';
+    el.style.left = (10+Math.random()*80)+'%';
+    el.style.top = (20+Math.random()*60)+'%';
+    el.style.setProperty('--edur', (12+Math.random()*12)+'s');
+    el.style.setProperty('--ex', (Math.random()*100-50)+'px');
+    el.style.setProperty('--ey', (-50-Math.random()*80)+'px');
+    el.style.setProperty('--ex2', (Math.random()*80-40)+'px');
+    el.style.setProperty('--ey2', (-100-Math.random()*100)+'px');
+    el.style.animationDelay = Math.random()*10+'s';
+    c.appendChild(el);
+  }
+  for (i = 0; i < 10; i++) {
+    el = document.createElement('div');
+    el.className = 'shadow-mote';
+    el.style.left = (5+Math.random()*90)+'%';
+    el.style.top = (5+Math.random()*90)+'%';
+    el.style.setProperty('--sdur', (8+Math.random()*10)+'s');
+    el.style.setProperty('--sx', (Math.random()*60-30)+'px');
+    el.style.setProperty('--sy', (Math.random()*60-30)+'px');
+    el.style.setProperty('--sx2', (Math.random()*60-30)+'px');
+    el.style.setProperty('--sy2', (Math.random()*60-30)+'px');
+    el.style.animationDelay = Math.random()*8+'s';
+    c.appendChild(el);
+  }
+})();
+
+// ===== STATE =====
+var choices = {};
+
+// ===== SCENE 4 TEXTS =====
+var s4t = {
+  promise: '<p>Их голоса звучали одновременно, переплетаясь, как ветви того самого дуба. И арка услышала.</p><p>Камень затрещал. Между каменными деревьями вспыхнул <span class="mg">свет — не яркий, а глубокий</span>, как будто светилось само пространство. В свете проявилась дорога — винтовая лестница, уходящая вниз, в сердце земли.</p><p><span class="nl">Лирра</span> взяла <span class="na">Альтаира</span> за лапу. Их лапы были тёплыми — обе. <span class="em">«Вместе?»</span> — <span class="em">«Вместе.»</span></p>',
+  story: '<p><span class="na">Альтаир</span> заговорил. Не громко — тем самым голосом, которым рассказывал сказки на ночь. Он начал с розовой звезды. С ночи, когда увидел её впервые. С чувства, которое проснулось в груди и больше не засыпало.</p><p>Арка слушала. С каждым словом камень становился теплее. С каждым предложением на нём проступали <span class="mg">светящиеся узоры</span> — как будто история записывала себя прямо в камне.</p><p>Когда он дошёл до момента их встречи, арка распахнулась — не со скрипом, а с <span class="mg">вздохом</span>, как будто она тоже ждала этого момента.</p><p>Внизу открылась лестница, уходящая в глубину мира.</p>',
+  drawing: '<p><span class="nl">Лирра</span> достала карандаш и прижала его к холодному камню. Линия. Ещё одна. Два кота — один чуть выше, другая поменьше. Они шли вперёд, и перед ними <span class="nl">Лирра</span> нарисовала свет — не конкретный источник, а просто <span class="mg">свечение</span>, как будущее, к которому идёшь.</p><p>Рисунок <span class="mg">впитался в камень</span>. Линии разбежались по всей арке, как трещины наоборот — не разрушая, а оживляя. Камень засветился изнутри.</p><p>Арка открылась мягко, как дверь дома, который знает тебя. За ней — лестница вниз, в <span class="mg">Глубину мира</span>.</p><p><span class="na">Альтаир</span> улыбнулся. <span class="em">«Ты нарисовала нам дорогу.»</span></p>'
+};
+
+// ===== SCENE 6 TEXTS =====
+var s6t = {
+  memories: {
+    emoji: '&#128173;&#127787;&#65039;&#128173;',
+    title: 'Глава шестая. Тропа Забытых Воспоминаний',
+    text: '<p>Туман окружил их мгновенно — густой, холодный, пахнущий <span class="dr">старой бумагой и пылью</span>. И сразу начал действовать.</p><p><span class="na">Альтаир</span> остановился. Он пытался вспомнить что-то важное — но не мог. Как выглядит их дом? Какого цвета глаза у <span class="nl">Лирры</span>? Он знал, что знает, но <span class="dr">воспоминания ускользали</span>, как рыбы из рук.</p><p>Рядом <span class="nl">Лирра</span> судорожно рисовала. Она поняла раньше: <span class="em">если забываешь — нарисуй, пока не забыл</span>. Линия за линией — их дом, их сад, розовую звезду, лицо <span class="na">Альтаира</span>.</p><p>А <span class="na">Альтаир</span> начал рассказывать — вслух, туману, себе самому. Их историю. Каждую деталь, которую помнил. И чем громче он говорил, тем слабее становился туман.</p><p>Они шли сквозь него <span class="em">целый час</span> — он рассказывал, она рисовала. Слова и рисунки сплетались в щит, который туман не мог пробить. Когда они вышли на другую сторону, оба помнили всё. <span class="mg">Даже то, что раньше забыли.</span></p>'
+  },
+  mirrors: {
+    emoji: '&#129668;&#128064;&#129668;',
+    title: 'Глава шестая. Зеркальный лабиринт',
+    text: '<p>Зеркала были повсюду — на стенах, на полу, на потолке. Но отражали они не лица. Они отражали <span class="dr">страхи</span>.</p><p><span class="na">Альтаир</span> увидел себя одного. Во всех зеркалах — он один, в пустой комнате, и никто не приходит. <span class="dr">Его главный страх: что однажды расстояние победит, и он останется один навсегда.</span></p><p><span class="nl">Лирра</span> увидела свои рисунки — серые, безжизненные, без единой искры. <span class="dr">Её страх: что она недостаточно талантлива, что её сказки никому не нужны.</span></p><p>Но потом <span class="nl">Лирра</span> сделала неожиданное. Она достала краски и <span class="em">начала рисовать прямо на зеркалах</span>. Поверх страхов — цветы, звёзды, котов, их дом. А <span class="na">Альтаир</span> встал за её спиной и начал рассказывать каждому зеркалу, почему оно неправо.</p><p>Зеркала <span class="mg">треснули одно за другим</span> — не от силы, а от правды. За последним зеркалом оказался выход.</p>'
+  },
+  silence: {
+    emoji: '&#128264;&#127754;&#128264;',
+    title: 'Глава шестая. Река Тишины',
+    text: '<p>Река была широкой и абсолютно <span class="dr">беззвучной</span>. Стоило ступить в воду — и все звуки исчезали. Ни плеска, ни шёпота, ни даже стука собственного сердца. Полная, абсолютная тишина.</p><p>Они вошли в воду, держась за лапы. Течение было сильным, и <span class="dr">тишина давила</span> — не на уши, а на душу. Без звуков мир казался ненастоящим, и хотелось остановиться и просто лечь на дно.</p><p>Но <span class="nl">Лирра</span> придумала. Она подняла свободную лапу и начала <span class="em">рисовать в воздухе</span> — и линии светились, как неоновые нити. Она рисовала ноты, буквы, сердечки — всё, что не могла сказать словами.</p><p><span class="na">Альтаир</span> понял и начал в ответ рисовать лапой на воде — неуклюже, криво, но <span class="mg">она понимала каждое слово</span>.</p><p>Они переплыли реку, ни разу не разжав лап. И когда вышли на другой берег, первое, что они услышали, было <span class="em">биение двух сердец — их собственных</span>. Это был самый красивый звук на свете.</p>'
+  }
+};
+
+// ===== SCENE 8 TEXTS =====
+var s8t = {
+  their: '<p><span class="na">Альтаир</span> сел перед Тенью, как садятся перед камином, и начал рассказывать. Их историю. С самого начала.</p><p>Про розовую звезду. Про записки и ветер. Про дорогу через Заколдованный лес. Про первую встречу у дуба. Про дом, который они построили вместе. Про сад, который зацвёл от любви.</p><p>А <span class="nl">Лирра</span> рисовала. Каждое его слово превращалось в картинку — и картинки <span class="mg">летели к Тени, как светящиеся бабочки</span>. Они садились на тёмные нити Забвения, и там, где они касались тьмы — <span class="em">появлялся цвет</span>.</p><p>Тень дрогнула. Тень <span class="mg">заплакала</span> — не от боли, а от того, что впервые за тысячу лет кто-то рассказал ей историю. Ей — а не о ней.</p><p>Забвение распалось на тысячу маленьких историй, которые взлетели вверх, как стая птиц, и разлетелись по миру — <span class="mg">находить тех, кто их расскажет</span>. Сердце Историй вспыхнуло всеми цветами радуги. Мир вздохнул с облегчением.</p>',
+  new: '<p><span class="na">Альтаир</span> посмотрел на Тень и начал: <span class="em">«Жила-была Тень, которая забыла, что когда-то была Светом...»</span></p><p><span class="nl">Лирра</span> начала рисовать — прямо в воздухе, и линии <span class="mg">горели золотым</span>. Она рисовала Тень — но не страшную, а красивую. Тень, которая танцует. Тень, которая мечтает. Тень, которая помнит.</p><p><span class="na">Альтаир</span> продолжал: <span class="em">«...и однажды кто-то посмотрел на неё не со страхом, а с пониманием. И Тень вспомнила, что тьма — это просто свет, который ждёт, когда его зажгут.»</span></p><p>Тень слушала. Тень <span class="mg">смотрела на рисунок себя — красивой</span> — и не верила. А потом поверила. И в тот момент, когда поверила — <span class="em">начала светиться изнутри</span>.</p><p>Забвение стало Памятью. Тысячи историй освободились и полетели обратно в мир. Сердце Историй загорелось так ярко, что на секунду весь мир стал золотым.</p>',
+  all: '<p>Они начали вместе — и не останавливались.</p><p><span class="na">Альтаир</span> рассказывал все сказки, которые знал. Про драконов и рыцарей, про рыбок и луну, про котов, которые летают, про замки в облаках. Каждую историю, которую когда-либо слышал, читал, придумывал.</p><p>А <span class="nl">Лирра</span> рисовала. <span class="mg">Быстрее, чем когда-либо</span> — её карандаш летал по воздуху, и рисунки оживали один за другим: герои, злодеи, принцессы, драконы, маленькие мышки и огромные киты — весь мир, нарисованный с любовью.</p><p>Рисунки и слова <span class="mg">кружились вокруг Тени, как хоровод</span>. И Тень смотрела на них — сначала с недоверием, потом с удивлением, потом с жадностью. Она впитывала истории, как сухая земля впитывает дождь.</p><p>И когда последняя история была рассказана и последний рисунок — нарисован, Тень вздохнула. И <span class="em">рассыпалась на тысячу огоньков</span>, каждый из которых унёс в мир свою историю. Сердце Историй вспыхнуло — <span class="mg">ярче, чем когда-либо за тысячу лет</span>.</p>'
+};
+
+// ===== NAVIGATION =====
+function goTo(n) {
+  var all = document.querySelectorAll('.scene');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+  var t = document.getElementById('s-' + n);
+  t.classList.add('active');
+  var mood = t.getAttribute('data-mood') || 'night';
+  document.getElementById('mood').className = 'mood m-' + mood;
+  document.getElementById('progress').style.width = (t.getAttribute('data-progress') || '0') + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Shadow motes for dark scenes
+  var pc = document.getElementById('particles');
+  if (mood === 'shadow' || mood === 'deep') {
+    pc.classList.add('shadow-motes-active');
+  } else {
+    pc.classList.remove('shadow-motes-active');
+  }
+
+  // Flash on scene 8
+  if (n === 8) {
+    setTimeout(function() {
+      var fl = document.createElement('div');
+      fl.className = 'screen-flash';
+      document.body.appendChild(fl);
+      setTimeout(function() { fl.remove(); }, 1600);
+    }, 3500);
+  }
+
+  // Victory burst on scene 10
+  if (n === 10) spawnVictory();
+}
+
+function choose(scene, option) {
+  choices['s' + scene] = option;
+  if (scene === 3) {
+    document.getElementById('s4t').innerHTML = s4t[option];
+    goTo(4);
+  } else if (scene === 5) {
+    var d = s6t[option];
+    document.getElementById('s6e').innerHTML = d.emoji;
+    document.getElementById('s6title').textContent = d.title;
+    document.getElementById('s6t').innerHTML = d.text;
+    goTo(6);
+  } else if (scene === 7) {
+    document.getElementById('s8t').innerHTML = s8t[option];
+    goTo(8);
+  }
+}
+
+function restart() { choices = {}; goTo(0); }
+
+function spawnVictory() {
+  var items = ['\u2728','\ud83c\udf1f','\ud83d\udc9b','\ud83e\udde1','\ud83d\udc9c','\ud83c\udf38','\ud83c\udf3c','\u2b50','\ud83c\udf08','\ud83e\udd8b'];
+  var count = 0;
+  var iv = setInterval(function() {
+    if (count >= 22) { clearInterval(iv); return; }
+    var el = document.createElement('div');
+    el.className = 'victory-burst';
+    el.textContent = items[Math.floor(Math.random()*items.length)];
+    el.style.left = (5+Math.random()*90)+'%';
+    el.style.bottom = '0';
+    el.style.fontSize = (18+Math.random()*18)+'px';
+    document.body.appendChild(el);
+    setTimeout(function() { el.remove(); }, 4500);
+    count++;
+  }, 300);
+}
+</script>
+</body>
+</html>
